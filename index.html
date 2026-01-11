@@ -1,0 +1,665 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Guess The Imposter"/>
+<meta name="theme-color" content="#050514"/>
+<title>Guess The Imposter</title>
+<style>
+:root{--bg:#050514;--panel:#0f1724;--accent:#00ffd1;--accent2:#ff3aa6;--muted:#98a7b8;--danger:#ff4d6d;--glass:rgba(255,255,255,0.03);--glow:0 0 22px rgba(0,255,209,0.12);--neon:0 6px 30px rgba(0,255,209,0.06);--success:#28e07b;--border:1px solid rgba(0,255,209,0.3);--safe-top:env(safe-area-inset-top,0);--safe-bottom:env(safe-area-inset-bottom,0);--safe-left:env(safe-area-inset-left,0);--safe-right:env(safe-area-inset-right,0)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;-webkit-touch-callout:none;user-select:none}
+html{height:100%;height:100dvh;width:100%}
+body{height:100%;height:100dvh;width:100%;background:#0a0515;color:#e0eef7;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;overflow-x:hidden;display:flex;justify-content:center;align-items:center;padding:0;margin:0}
+main{width:420px;height:100%;max-height:100dvh;background:linear-gradient(135deg,#0a0515 0%,#0d0f1f 100%);padding:8px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;-webkit-user-select:none;-webkit-overflow-scrolling:touch;border:2px solid rgba(0,255,209,0.2);border-radius:20px;box-shadow:0 0 40px rgba(0,255,209,0.1)}
+.hide{display:none!important}
+.shake{animation:shake 0.4s cubic-bezier(0.36,0,0.66,-0.56)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;padding:8px;border:var(--border);border-radius:12px;background:linear-gradient(180deg,rgba(0,255,209,0.02),rgba(255,58,166,0.01));gap:6px;flex-wrap:wrap}
+h1{font-size:14px;font-weight:900;letter-spacing:-0.5px;background:linear-gradient(90deg,#00ffd1,#ff3aa6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tagline{font-size:8px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.panel{background:linear-gradient(180deg,rgba(0,255,209,0.04),rgba(255,58,166,0.02));border:var(--border);border-radius:12px;padding:10px;box-shadow:var(--glow);backdrop-filter:blur(8px)}
+.col{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.section-label{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+input[type="text"],textarea{width:100%;padding:10px;border-radius:10px;border:var(--border);background:rgba(0,255,209,0.02);color:inherit;font-family:inherit;font-size:16px;transition:all 0.2s;min-height:40px}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--accent);background:rgba(0,255,209,0.08);box-shadow:0 0 12px rgba(0,255,209,0.2)}
+textarea{resize:none;max-height:120px}
+button{padding:10px 12px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:13px;transition:all 0.15s cubic-bezier(0.4,0,0.2,1);min-height:40px;active:active{transform:scale(0.96)}}
+.btn{background:linear-gradient(90deg,rgba(0,255,209,0.2),rgba(255,58,166,0.1));color:var(--accent);border:var(--border);box-shadow:var(--glow)}
+.btn:active{transform:scale(0.96)}
+.btn.disabled,.btn:disabled{opacity:0.4;pointer-events:none}
+.ghost{background:transparent;color:var(--muted);border:var(--border)}
+.ghost:active{background:rgba(255,255,255,0.04)}
+.players-list{display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.player-row{display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(0,255,209,0.15);border-radius:10px;transition:all 0.2s;touch-action:manipulation}
+.player-left{display:flex;gap:10px;align-items:center}
+.avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,rgba(0,255,209,0.15),rgba(255,58,166,0.15));display:grid;place-items:center;font-weight:700;font-size:11px;color:var(--accent);flex-shrink:0;border:1px solid rgba(0,255,209,0.2)}
+.player-name{font-weight:600;font-size:13px}
+.remove-btn{width:32px;height:32px;border-radius:8px;background:transparent;color:var(--danger);border:1px solid rgba(255,77,109,0.3);font-size:14px;display:grid;place-items:center;transition:all 0.12s;flex-shrink:0;min-height:auto;touch-action:manipulation}
+.remove-btn:active{transform:scale(0.88);box-shadow:0 0 12px rgba(255,77,109,0.15)}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.settings-col{display:flex;flex-direction:column;gap:8px;padding:8px;border:var(--border);border-radius:10px;background:rgba(255,255,255,0.01)}
+.scroll-box{max-height:110px;overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.role-checkbox,.mode-checkbox{display:flex;align-items:center;gap:6px;padding:6px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(0,255,209,0.15);transition:all 0.12s;cursor:pointer;touch-action:manipulation}
+.role-checkbox:has(input:checked),.mode-checkbox:has(input:checked){background:rgba(0,255,209,0.12);border-color:var(--accent)}
+.role-checkbox input,.mode-checkbox input{cursor:pointer;width:16px;height:16px;accent-color:var(--accent)}
+.role-name{font-weight:600;font-size:12px;flex:1}
+.info-btn{width:32px;height:32px;border-radius:6px;background:rgba(0,255,209,0.1);border:1px solid rgba(0,255,209,0.2);color:var(--accent);display:grid;place-items:center;font-size:12px;cursor:pointer;transition:all 0.12s;min-height:auto;font-weight:700;touch-action:manipulation}
+.info-btn:active{background:rgba(0,255,209,0.2);color:var(--accent)}
+.toggle-label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--muted);padding:6px;border:1px solid rgba(0,255,209,0.15);border-radius:8px;transition:all 0.2s;touch-action:manipulation}
+.toggle-label:has(input:checked){background:rgba(0,255,209,0.08);border-color:var(--accent)}
+.toggle-label input[type="checkbox"]{cursor:pointer;width:16px;height:16px;accent-color:var(--accent)}
+.button-row{display:flex;gap:6px;flex-direction:column}
+.button-row button{flex:1;min-height:38px;font-size:13px;padding:9px 12px}
+.card-container{perspective:1200px;width:100%;height:calc(100vh - 20px);margin:0 auto;border:none;border-radius:0px;padding:8px 0;background:transparent;display:flex;justify-content:center;align-items:center}
+.card{width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);position:relative;cursor:pointer;user-select:none;border-radius:20px;max-width:360px;max-height:calc(100vh - 20px);aspect-ratio:1/10000000000000;touch-action:manipulation;box-shadow:0 20px 60px rgba(0,255,209,0.3)}
+.card.flipped{transform:rotateY(180deg)}
+.card-front{background:linear-gradient(135deg,rgba(0,255,209,0.15),rgba(255,58,166,0.08));border:3px solid rgba(0,255,209,0.6);box-shadow:0 0 40px rgba(0,255,209,0.25),inset 0 0 30px rgba(0,255,209,0.1)}
+.card-back{transform:rotateY(180deg);background:linear-gradient(135deg,rgba(255,58,166,0.15),rgba(0,255,209,0.08));border:3px solid rgba(255,58,166,0.6);box-shadow:0 0 40px rgba(255,58,166,0.25),inset 0 0 30px rgba(255,58,166,0.1)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-around;align-items:center;border-radius:20px;padding:40px 28px;text-align:center;gap:0}
+.card-front{background:linear-gradient(135deg,rgba(0,255,209,0.15),rgba(255,58,166,0.08));border:2px solid rgba(0,255,209,0.4);box-shadow:0 0 30px rgba(0,255,209,0.2),var(--glow)}
+.card-back{transform:rotateY(180deg);background:linear-gradient(135deg,rgba(255,58,166,0.15),rgba(0,255,209,0.08));border:2px solid rgba(255,58,166,0.4);box-shadow:inset 0 0 30px rgba(255,58,166,0.1)}
+.player-display{font-size:28px;font-weight:800;letter-spacing:-0.3px;margin-bottom:0;background:linear-gradient(90deg,#00ffd1,#ff3aa6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;order:1}
+.hold-hint{font-size:12px;color:var(--muted);margin-top:0;order:5}
+.role-display{font-size:64px;font-weight:900;letter-spacing:-0.5px;margin-bottom:0;order:2}
+.word-display{font-size:72px;font-weight:800;margin:0;background:linear-gradient(90deg,#00ffd1,#ff3aa6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;min-height:auto;order:3;flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.no-word{font-size:24px;color:var(--muted);font-weight:600;margin:0;order:3}
+.extra-info{font-size:11px;color:var(--muted);margin-top:0;font-style:italic;line-height:1.4;order:4}
+.turn-counter{text-align:center;font-size:14px;color:var(--muted);margin-bottom:6px;padding:6px;border:var(--border);border-radius:8px;background:rgba(0,255,209,0.05);flex-shrink:0}
+.next-controls{display:flex;gap:6px;justify-content:center;width:100%;flex-direction:column;margin-top:6px;flex-shrink:0}
+.next-btn{flex:1;opacity:0.35;pointer-events:none;transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);min-height:48px;touch-action:manipulation;font-size:14px}
+.next-btn.unlocked{opacity:1;pointer-events:auto;transform:scale(1.02);box-shadow:0 0 20px rgba(0,255,209,0.2)}
+.overlay-hint{text-align:center;font-size:13px;color:var(--muted);margin-top:4px}
+.post-screen,.final-screen{display:none;flex-direction:column;gap:6px}
+.post-screen.active,.final-screen.active{display:flex}
+.conversation{padding:10px;background:rgba(0,255,209,0.08);border:var(--border);border-radius:12px;font-size:15px;font-weight:700;line-height:1.5;color:var(--accent);min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center}
+.reveal-item{display:flex;justify-content:space-between;padding:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(0,255,209,0.15);border-radius:8px;flex-direction:column;gap:3px;touch-action:manipulation}
+.reveal-name{font-weight:700;font-size:13px}
+.reveal-role{font-size:11px;color:var(--accent);font-weight:600}
+.reveal-word{font-size:11px;color:var(--muted);margin-top:2px}
+.mode-header{padding:10px;background:linear-gradient(90deg,rgba(0,255,209,0.15),rgba(255,58,166,0.1));border:var(--border);border-radius:10px;font-weight:700;margin-bottom:6px;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(6px);padding:12px}
+.modal.active{display:flex}
+.modal-box{background:linear-gradient(180deg,#0f1a2e,#0a0f1a);border:var(--border);border-radius:14px;padding:12px;max-width:100%;width:100%;max-height:75vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.6);-webkit-overflow-scrolling:touch}
+.modal-title{font-weight:800;font-size:14px;margin-bottom:8px;color:var(--accent)}
+.modal-text{font-size:13px;line-height:1.5;color:#d0e0f0}
+.modal-close{margin-top:12px;display:flex;justify-content:flex-end}
+.glow-pulse{animation:glow-pulse 2s infinite}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 0 rgba(0,255,209,0);}50%{box-shadow:0 0 24px rgba(0,255,209,0.12);}}
+.fade-in{animation:fade-in 0.3s ease-out}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.collapse-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:8px;border-radius:8px;background:rgba(0,255,209,0.05);border:1px solid rgba(0,255,209,0.15);transition:all 0.2s;user-select:none;touch-action:manipulation}
+.collapse-header:active{background:rgba(0,255,209,0.1)}
+.collapse-header .icon{font-size:14px;font-weight:bold;color:var(--accent);transition:transform 0.3s}
+.collapse-header.collapsed .icon{transform:rotate(-90deg)}
+.collapse-content{max-height:1000px;overflow:hidden;transition:max-height 0.3s ease,opacity 0.3s ease;opacity:1;margin-top:6px}
+.collapse-content.collapsed{max-height:0;opacity:0;margin-top:0}
+@media(max-width:480px){
+  main{padding:8px;gap:6px}
+  .settings-grid{grid-template-columns:1fr}
+  .card-container{height:260px}
+  h1{font-size:13px}
+  header{padding:6px}
+  .panel{padding:8px}
+  button{font-size:12px;min-height:38px;padding:8px 10px}
+  input[type="text"],textarea{font-size:15px;min-height:38px;padding:8px}
+  .players-list{max-height:120px}
+  .scroll-box{max-height:100px}
+  .card-face{padding:12px}
+  .word-display{font-size:24px}
+  .role-display{font-size:20px}
+}
+@media(max-height:500px){
+  .card-container{height:200px}
+  .card-face{padding:16px}
+  .word-display{font-size:24px}
+  .role-display{font-size:22px}
+  .player-display{font-size:13px}
+}
+@media(orientation:landscape){
+  main{padding:8px;gap:6px}
+  .panel{padding:8px}
+  header{padding:6px}
+  button{font-size:12px;min-height:36px;padding:8px 10px}
+  input[type="text"],textarea{font-size:14px;min-height:36px;padding:8px}
+  .card-container{height:260px}
+  .card-face{padding:16px}
+  .turn-counter{font-size:11px;padding:6px}
+  .next-controls{gap:6px;margin-top:6px}
+  .settings-col{gap:6px;padding:8px}
+  .role-checkbox,.mode-checkbox{padding:8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<h1> GUESS THE IMPOSTER</h1>
+</div>
+</header>
+
+<section id="setup" class="panel">
+<div class="collapse-header" onclick="toggleCollapse(this)">
+<span style="font-weight:700;font-size:13px">Players</span>
+<span class="icon">▼</span>
+</div>
+<div class="collapse-content">
+<div class="col">
+<div class="row" style="gap:8px">
+<input type="text" id="playerInput" placeholder="Add player name" autocomplete="off" maxlength="24"/>
+<button id="addBtn" class="btn" style="white-space:nowrap">Add</button>
+</div>
+<div class="players-list" id="playersList"></div>
+</div>
+</div>
+</section>
+
+<section id="setupRoles" class="panel">
+<div class="collapse-header" onclick="toggleCollapse(this)">
+<span style="font-weight:700;font-size:13px">Roles & Modes</span>
+<span class="icon">▼</span>
+</div>
+<div class="collapse-content">
+<div class="settings-grid">
+<div class="settings-col">
+<div class="section-label">Roles</div>
+<div class="scroll-box" id="rolesList"></div>
+<label class="toggle-label"><input type="checkbox" id="forceRoles"/> Force every round</label>
+</div>
+<div class="settings-col">
+<div class="section-label">Game Modes</div>
+<div class="scroll-box" id="modesList"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="setupWords" class="panel">
+<div class="collapse-header" onclick="toggleCollapse(this)">
+<span style="font-weight:700;font-size:13px">Word Categories</span>
+<span class="icon">▼</span>
+</div>
+<div class="collapse-content">
+<div class="col">
+<div id="wordCats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+<label class="toggle-label" style="margin-top:8px"><input type="checkbox" id="useCustom"/> Use custom words</label>
+<textarea id="customWords" placeholder="Comma-separated words..." rows="3"></textarea>
+</div>
+</div>
+</section>
+
+<div class="button-row" id="setupButtons">
+<button id="startBtn" class="btn">Start Game</button>
+<button id="resetBtn" class="ghost">Reset All</button>
+</div>
+
+<section id="game" class="post-screen">
+<div class="turn-counter">Player <span id="turnIndex">1</span> of <span id="turnMax">1</span></div>
+<div style="display:flex;justify-content:center">
+<div class="card-container">
+<div id="card" class="card">
+<div class="card-face card-front">
+<div id="cardFrontName" class="player-display">Name</div>
+<div class="hold-hint">HOLD TO REVEAL</div>
+</div>
+<div class="card-face card-back">
+<div id="cardRole" class="role-display">Role</div>
+<div id="cardWord" class="word-display">Word</div>
+<div id="cardExtra" class="extra-info"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="next-controls">
+<button id="nextBtn" class="btn next-btn">Next Player</button>
+<div class="overlay-hint" id="nextHint">Reveal after all</div>
+</div>
+</section>
+
+<section id="postGame" class="post-screen">
+<div class="conversation" id="convText"></div>
+<div class="button-row">
+<button id="revealBtn" class="btn">Reveal Results</button>
+</div>
+</section>
+
+<section id="finalReveal" class="final-screen">
+<div class="mode-header" id="modeDisplay"></div>
+<div class="col" id="revealList"></div>
+<div class="button-row">
+<button id="backBtn" class="btn">Back to Setup</button>
+</div>
+</section>
+
+<div id="modal" class="modal">
+<div class="modal-box">
+<div class="modal-title" id="modalTitle"></div>
+<div class="modal-text" id="modalText"></div>
+<div class="modal-close">
+<button class="btn" style="padding:8px 12px" onclick="closeModal()">Close</button>
+</div>
+</div>
+</div>
+
+</main>
+
+<script>
+(() => {
+const LS = {p:'gtp_p',r:'gtp_r',m:'gtp_m',f:'gtp_f',c:'gtp_c',u:'gtp_u',sr:'gtp_sr',sm:'gtp_sm',wc:'gtp_wc'};
+const WORDS = {food:['apple','banana','pizza','sushi','taco','burger','salad','noodle','cake','donut','grape','lemon','carrot','potato','bread'],animals:['cat','dog','elephant','tiger','whale','owl','penguin','fox','horse','lion','mouse','bird','fish','snake','bear'],objects:['chair','book','phone','key','bottle','lamp','clock','wallet','shoe','mirror','pen','cup','door','window','table'],celebrities:['Taylor Swift','Elon Musk','Tom Cruise','Oprah Winfrey','LeBron James','Beyonce','Leonardo DiCaprio','Dwayne Johnson'],countries:['Japan','Brazil','Canada','Australia','Italy','Spain','Germany','Mexico'],jobs:['Doctor','Pilot','Chef','Teacher','Engineer','Artist','Musician','Astronaut']};
+const ROLES = [
+{id:'shadow',name:'Shadow',desc:'Main imposter. Does NOT receive the word. Goal: avoid detection.',isImposter:true,isDefault:true},
+{id:'mimic',name:'Mimic',desc:'Imposter. Receives a DIFFERENT word from the same category. Goal: infer the real word.',isImposter:true,isDefault:false},
+{id:'oddball',name:'Oddball',desc:'Imposter. Receives a word from a DIFFERENT category. Goal: survive confusion.',isImposter:true,isDefault:false},
+{id:'jester',name:'Jester',desc:'Knows the real word. Wants chaos. Card shows word + role.',isImposter:false,isDefault:false},
+{id:'bystander',name:'Bystander',desc:'NOT an imposter. Does NOT receive the word.',isImposter:false,isDefault:false},
+{id:'tiebreaker',name:'Tiebreaker',desc:'NOT an imposter. Knows the word.',isImposter:false,isDefault:false},
+{id:'seer',name:'Seer',desc:'NOT an imposter. Knows the word, active modes AND roles.',isImposter:false,isDefault:false},
+{id:'traitor',name:'Traitor',desc:'Works with imposters. Knows the real word. Sees imposters on card. Wins if imposters win.',isImposter:false,isDefault:false}
+];
+const MODES = [
+{id:'classic',name:'Classic Imposter',desc:'One Shadow. Everyone else gets same word.',minPlayers:3,isDefault:true},
+{id:'no_imp',name:'No Imposter',desc:'Everyone gets same word. No imposters.',minPlayers:3,isDefault:false},
+{id:'all_imp',name:'Everyone Is an Imposter',desc:'No one gets a word. All are imposters.',minPlayers:3,isDefault:false},
+{id:'all_but_one',name:'All Imposters Except One',desc:'One gets word. Everyone else is imposter.',minPlayers:4,isDefault:false},
+{id:'multi_choice',name:'Multiple Choice Imposter',desc:'One imposter gets 5 words; one is correct.',minPlayers:4,isDefault:false},
+{id:'split',name:'Split Words',desc:'Two words split among players.',minPlayers:4,isDefault:false},
+{id:'duo_see',name:'Duo Imposters - Can See',desc:'Two imposters. They see each other on card.',minPlayers:4,isDefault:false},
+{id:'duo_blind',name:'Duo Imposters - Blind',desc:'Two imposters. They cannot see each other.',minPlayers:4,isDefault:false}
+];
+const CONVS = ['Who seemed too obvious?','Who lied the best?','What clue made you suspicious?','Who would you vote for?','Which word would you guess?','Who played it perfectly?'];
+
+let state = {p:load(LS.p,[]),sr:load(LS.sr,ROLES.filter(r=>r.isDefault).map(r=>r.id)),sm:load(LS.sm,MODES.filter(m=>m.isDefault).map(m=>m.id)),f:load(LS.f,true),c:load(LS.c,''),u:load(LS.u,false),wc:load(LS.wc,['food','animals','objects'])};
+let round = {m:null,a:{},o:[],w:[]};
+let game = {idx:0,revealed:{}};
+
+const els = {playerInput:document.getElementById('playerInput'),addBtn:document.getElementById('addBtn'),playersList:document.getElementById('playersList'),rolesList:document.getElementById('rolesList'),modesList:document.getElementById('modesList'),customWords:document.getElementById('customWords'),useCustom:document.getElementById('useCustom'),forceRoles:document.getElementById('forceRoles'),startBtn:document.getElementById('startBtn'),resetBtn:document.getElementById('resetBtn'),card:document.getElementById('card'),cardFrontName:document.getElementById('cardFrontName'),cardRole:document.getElementById('cardRole'),cardWord:document.getElementById('cardWord'),cardExtra:document.getElementById('cardExtra'),turnIndex:document.getElementById('turnIndex'),turnMax:document.getElementById('turnMax'),nextBtn:document.getElementById('nextBtn'),nextHint:document.getElementById('nextHint'),convText:document.getElementById('convText'),revealBtn:document.getElementById('revealBtn'),restartBtn:document.getElementById('restartBtn'),modeDisplay:document.getElementById('modeDisplay'),revealList:document.getElementById('revealList'),showWords:document.getElementById('showWords'),backBtn:document.getElementById('backBtn'),wordCats:document.getElementById('wordCats'),setup:document.getElementById('setup'),setupRoles:document.getElementById('setupRoles'),setupWords:document.getElementById('setupWords'),setupButtons:document.getElementById('setupButtons'),game:document.getElementById('game'),postGame:document.getElementById('postGame'),finalReveal:document.getElementById('finalReveal'),modal:document.getElementById('modal'),modalTitle:document.getElementById('modalTitle'),modalText:document.getElementById('modalText')};
+
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function init(){
+buildRoles();
+buildModes();
+buildWordCats();
+render();
+bind();
+syncUI();
+}
+
+function buildRoles(){
+els.rolesList.innerHTML='';
+ROLES.forEach(r=>{
+const d=document.createElement('div');d.className='role-checkbox';
+const c=document.createElement('input');c.type='checkbox';c.checked=state.sr.includes(r.id);c.dataset.id=r.id;
+const s=document.createElement('span');s.className='role-name';s.textContent=r.name;
+const b=document.createElement('button');b.className='info-btn';b.textContent='?';b.onclick=e=>{e.preventDefault();showInfo(r.name,r.desc+'\n\nImposter: '+(r.isImposter?'Yes':'No'))};
+d.appendChild(c);d.appendChild(s);d.appendChild(b);
+els.rolesList.appendChild(d);
+});
+}
+
+function buildModes(){
+els.modesList.innerHTML='';
+MODES.forEach(m=>{
+const d=document.createElement('div');d.className='mode-checkbox';
+const c=document.createElement('input');c.type='checkbox';c.checked=state.sm.includes(m.id);c.dataset.id=m.id;
+const x=document.createElement('div');x.style.flex='1';
+const n=document.createElement('div');n.textContent=m.name;n.style.fontWeight='700';n.style.fontSize='13px';
+const s=document.createElement('div');s.textContent=m.desc;s.className='tagline';
+x.appendChild(n);x.appendChild(s);
+d.appendChild(c);d.appendChild(x);
+els.modesList.appendChild(d);
+});
+}
+
+function buildWordCats(){
+els.wordCats.innerHTML='';
+const labels={food:'Food',animals:'Animals',objects:'Objects',celebrities:'Celebrities',countries:'Countries',jobs:'Jobs'};
+Object.keys(WORDS).forEach(k=>{
+const l=document.createElement('label');l.className='toggle-label';
+const c=document.createElement('input');c.type='checkbox';c.checked=state.wc.includes(k);c.dataset.cat=k;
+const s=document.createElement('span');s.textContent=labels[k]||k;s.style.flex='1';
+l.appendChild(c);l.appendChild(s);
+els.wordCats.appendChild(l);
+});
+}
+
+function render(){
+els.playersList.innerHTML='';
+state.p.forEach(p=>{
+const d=document.createElement('div');d.className='player-row';
+const l=document.createElement('div');l.className='player-left';
+const a=document.createElement('div');a.className='avatar';a.textContent=p.n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const n=document.createElement('div');n.className='player-name';n.textContent=p.n;
+l.appendChild(a);l.appendChild(n);
+const rm=document.createElement('button');rm.className='remove-btn';rm.innerHTML='';rm.dataset.id=p.id;rm.onclick=()=>rmPl(p.id);
+d.appendChild(l);d.appendChild(rm);
+els.playersList.appendChild(d);
+});
+}
+
+function toggleCollapse(header){
+const content=header.nextElementSibling;
+header.classList.toggle('collapsed');
+content.classList.toggle('collapsed');
+}
+
+function addPl(){
+const v=els.playerInput.value.trim();if(!v)return;
+if(state.p.some(x=>x.n.toLowerCase()===v.toLowerCase())){flash(els.playersList);els.playerInput.value='';return}
+state.p.push({id:uid(),n:v});save(LS.p,state.p);els.playerInput.value='';render();
+}
+
+function rmPl(id){state.p=state.p.filter(p=>p.id!==id);save(LS.p,state.p);render()}
+
+function syncUI(){
+els.forceRoles.checked=state.f;
+els.customWords.value=state.c;
+els.useCustom.checked=state.u;
+}
+
+function bind(){
+els.addBtn.onclick=()=>addPl();
+els.playerInput.onkeydown=e=>{if(e.key==='Enter')addPl()};
+els.rolesList.onchange=e=>{if(e.target.type==='checkbox'){const id=e.target.dataset.id;if(id){const problematicModes=['no_imp','all_imp','all_but_one'];if(id==='traitor'&&e.target.checked&&state.sm.some(m=>problematicModes.includes(m))){state.sm=state.sm.filter(m=>!problematicModes.includes(m));save(LS.sm,state.sm);buildModes();}state.sr=e.target.checked?[...state.sr,id]:state.sr.filter(x=>x!==id);save(LS.sr,state.sr)}}};
+els.modesList.onchange=e=>{if(e.target.type==='checkbox'){const id=e.target.dataset.id;if(id){const problematicModes=['no_imp','all_imp','all_but_one'];if(problematicModes.includes(id)&&e.target.checked&&state.sr.includes('traitor')){state.sr=state.sr.filter(x=>x!=='traitor');save(LS.sr,state.sr);buildRoles();}state.sm=e.target.checked?[...state.sm,id]:state.sm.filter(x=>x!==id);save(LS.sm,state.sm)}}};
+els.wordCats.onchange=e=>{if(e.target.type==='checkbox'){const cat=e.target.dataset.cat;if(cat){state.wc=e.target.checked?[...state.wc,cat]:state.wc.filter(x=>x!==cat);save(LS.wc,state.wc)}}};
+els.forceRoles.onchange=()=>{state.f=els.forceRoles.checked;save(LS.f,state.f)};
+els.useCustom.onchange=()=>{state.u=els.useCustom.checked;save(LS.u,state.u)};
+els.customWords.oninput=()=>{state.c=els.customWords.value;save(LS.c,state.c)};
+els.startBtn.onclick=()=>startGame();
+els.resetBtn.onclick=()=>{localStorage.clear();location.reload()};
+els.nextBtn.onclick=()=>nextPl();
+els.revealBtn.onclick=()=>reveal();
+els.backBtn.onclick=()=>restart();
+
+let holdStart=0;
+let touchX=0;
+let touchY=0;
+els.card.ontouchstart=e=>{
+  touchX=e.touches[0].clientX;
+  touchY=e.touches[0].clientY;
+  holdStart=Date.now();
+  showCard();
+};
+els.card.ontouchend=e=>{
+  if(Date.now()-holdStart>100){
+    hideCard();
+    unlockNext();
+  }
+};
+els.card.ontouchcancel=e=>{
+  hideCard(true);
+};
+els.card.onpointerdown=e=>{
+  if(e.pointerType==='touch')return;
+  holdStart=Date.now();
+  showCard();
+};
+els.card.onpointerup=e=>{
+  if(e.pointerType==='touch')return;
+  if(Date.now()-holdStart>100){
+    hideCard();
+    unlockNext();
+  }
+};
+}
+
+function startGame(){
+save(LS.sr,state.sr);save(LS.sm,state.sm);
+if(state.p.length<2){flash(els.playersList);return}
+if(state.sm.length===0){flash(els.modesList);return}
+const pool=getWordPool();if(pool.length===0){flash(els.customWords);return}
+const valid=state.sm.filter(id=>{const m=MODES.find(x=>x.id===id);return m&&state.p.length>=m.minPlayers});
+if(valid.length===0){flash(els.modesList);return}
+
+round.m=MODES.find(x=>x.id===rand(valid));
+assignRoles();
+round.o=state.p.map(x=>x.id);
+game.idx=0;
+game.revealed={};
+showGame();
+}
+
+function getWordPool(){
+let p=[];
+state.wc.forEach(cat=>{if(WORDS[cat])p.push(...WORDS[cat])});
+if(state.u&&state.c){const c=state.c.split(',').map(x=>x.trim()).filter(Boolean);p.push(...c)}
+round.w=[...new Set(p)];
+return round.w;
+}
+
+function assignRoles(){
+const players=state.p;
+const cnt=players.length;
+const a={};
+const pool=round.w.slice();
+
+function pickWord(){return pool.length?rand(pool):'mystery'}
+function wordCat(w){for(const k in WORDS){if(WORDS[k].includes(w))return k}return 'custom'}
+
+const mode=round.m.id;
+
+if(mode==='classic'){
+const w=pickWord();const imposterRoles=state.sr.filter(r=>ROLES.find(x=>x.id===r&&x.isImposter));const selectedRole=imposterRoles.length>0?rand(imposterRoles):'shadow';const idx=Math.floor(Math.random()*cnt);
+players.forEach((p,i)=>{a[p.id]={r:i===idx?selectedRole:'normal',w:i===idx?null:w}});
+}else if(mode==='no_imp'){
+const w=pickWord();players.forEach(p=>{a[p.id]={r:'normal',w}});
+}else if(mode==='all_imp'){
+players.forEach(p=>{a[p.id]={r:'normal',w:null}});
+}else if(mode==='all_but_one'){
+const w=pickWord();const idx=Math.floor(Math.random()*cnt);
+players.forEach((p,i)=>{a[p.id]={r:'normal',w:i===idx?w:null}});
+}else if(mode==='multi_choice'){
+const idx=Math.floor(Math.random()*cnt);
+const ok=rand(pool)||'mystery';
+const ch=[ok];const oth=pool.filter(x=>x!==ok);
+while(ch.length<5&&oth.length)ch.push(oth.splice(Math.floor(Math.random()*oth.length),1)[0]);
+while(ch.length<5)ch.push('mystery');
+players.forEach((p,i)=>{a[p.id]={r:i===idx?'mimic':'normal',w:i===idx?ch:ok}});
+}else if(mode==='split'){
+const a1=pool[0]||'mystery';const a2=pool[1]||'mystery_b';
+const sh=shuffle(players);const h=Math.floor(cnt/2);
+sh.forEach((p,i)=>{a[p.id]={r:'normal',w:i<h?a1:a2}});
+}else if(mode==='duo_see'||mode==='duo_blind'){
+const w=pickWord();const imposterRoles=state.sr.filter(r=>ROLES.find(x=>x.id===r&&x.isImposter));const role1=imposterRoles.length>0?rand(imposterRoles):'shadow';let role2=role1;
+if(imposterRoles.length>1){const remaining=imposterRoles.filter(r=>r!==role1);role2=remaining.length?rand(remaining):role1;}
+const sh=shuffle(players);const idx1=0;const idx2=1;
+players.forEach((p,i)=>{
+if(sh[idx1].id===p.id)a[p.id]={r:role1,w:null,accomplice:mode==='duo_see'?sh[idx2].n:null};
+else if(sh[idx2].id===p.id)a[p.id]={r:role2,w:null,accomplice:mode==='duo_see'?sh[idx1].n:null};
+else a[p.id]={r:'normal',w};
+});
+}
+
+if(state.sr.includes('shadow')&&mode!=='classic'){
+players.forEach((p,i)=>{if(i===0)a[p.id]={r:'shadow',w:null}});
+}
+
+const imposterRoles=state.sr.filter(r=>ROLES.find(x=>x.id===r&&x.isImposter));
+const nonImposterRoles=state.sr.filter(r=>!ROLES.find(x=>x.id===r)?.isImposter&&r!=='shadow');
+const traitorRoles=nonImposterRoles.filter(r=>r==='traitor');
+const otherNonImposterRoles=nonImposterRoles.filter(r=>r!=='traitor');
+
+if(state.f){
+imposterRoles.forEach((rid,i)=>{
+if(rid==='shadow')return;
+const pid=round.o[i%cnt];
+if(pid)a[pid]={...a[pid],r:rid};
+});
+nonImposterRoles.forEach((rid,i)=>{
+const normalPlayers=players.filter(p=>a[p.id]?.r==='normal');
+if(normalPlayers.length>0){
+const pidx=i%normalPlayers.length;
+const pid=normalPlayers[pidx].id;
+a[pid]={...a[pid],r:rid};
+}
+});
+otherNonImposterRoles.forEach((rid,i)=>{
+const normalPlayers=players.filter(p=>a[p.id]?.r==='normal');
+if(normalPlayers.length>0){
+const pidx=i%normalPlayers.length;
+const pid=normalPlayers[pidx].id;
+a[pid]={...a[pid],r:rid};
+}
+});
+}else{
+otherNonImposterRoles.forEach(rid=>{
+if(Math.random()>0.5){
+const normalPlayers=players.filter(p=>a[p.id]?.r==='normal');
+if(normalPlayers.length>0){
+const p=rand(normalPlayers);
+a[p.id]={...a[p.id],r:rid};
+normalPlayers.splice(normalPlayers.indexOf(p),1);
+}
+}
+});
+traitorRoles.forEach(rid=>{
+if(Math.random()>0.5){
+const normalPlayers=players.filter(p=>a[p.id]?.r==='normal');
+if(normalPlayers.length>0){
+const p=rand(normalPlayers);
+a[p.id]={...a[p.id],r:rid};
+normalPlayers.splice(normalPlayers.indexOf(p),1);
+}
+}
+});
+}
+
+for(const pid in a){
+const x=a[pid];
+if(x.r==='shadow'||x.r==='bystander')x.w=null;
+else if(x.r==='jester'||x.r==='tiebreaker'){
+const realW=Object.values(a).find(y=>y.w&&typeof y.w==='string');
+x.w=realW?realW.w:pickWord();
+}else if(x.r==='seer'){
+const realW=Object.values(a).find(y=>y.w&&typeof y.w==='string');
+x.w=realW?realW.w:pickWord();
+}else if(x.r==='traitor'){
+const realW=Object.values(a).find(y=>y.w&&typeof y.w==='string');
+x.w=realW?realW.w:pickWord();
+const imposters=Object.entries(a).filter(([,v])=>v.r!=='normal'&&ROLES.find(r=>r.id===v.r)?.isImposter).map(([,v])=>{
+const p=players.find(pl=>a[pl.id]===v);
+return p?p.n:'?';
+});
+x.accomplices=imposters.length>0?imposters:[];
+}else if(x.r==='mimic'&&!Array.isArray(x.w)){
+const realW=Object.values(a).find(y=>y.w&&typeof y.w==='string');
+if(realW){
+const cat=wordCat(realW.w||'');
+const oddballW=Object.values(a).find(y=>y.r==='oddball'&&y.w)?.w;
+const pc=WORDS[cat]?WORDS[cat].filter(w=>w!==realW.w&&w!==oddballW):pool.filter(w=>w!==realW.w&&w!==oddballW);
+x.w=pc.length?rand(pc):pickWord();
+}else x.w=pickWord();
+}else if(x.r==='oddball'){
+const realW=Object.values(a).find(y=>y.w&&typeof y.w==='string');
+if(realW){
+const cat=wordCat(realW.w||'');
+const mimicW=Object.values(a).find(y=>y.r==='mimic'&&y.w)?.w;
+const ocat=Object.keys(WORDS).filter(k=>k!==cat);
+const candidates=ocat.length?ocat.flatMap(k=>WORDS[k]):pool;
+const pcat=candidates.filter(w=>w!==realW.w&&w!==mimicW);
+x.w=pcat&&pcat.length?rand(pcat):pickWord();
+}else x.w=pickWord();
+}
+}
+
+round.a=a;
+}
+
+function showGame(){
+els.setup.classList.add('hide');
+els.setupRoles.classList.add('hide');
+els.setupWords.classList.add('hide');
+els.setupButtons.classList.add('hide');
+els.postGame.classList.remove('active');
+els.finalReveal.classList.remove('active');
+els.game.classList.add('active');
+els.turnMax.textContent=state.p.length;
+updateCard();
+}
+
+function updateCard(){
+const pid=round.o[game.idx];
+const p=state.p.find(x=>x.id===pid);
+const x=round.a[pid];
+els.turnIndex.textContent=game.idx+1;
+els.cardFrontName.textContent=p?p.n:'?';
+const roleDisplay=x&&['jester','bystander','tiebreaker','seer','traitor'].includes(x.r)?ROLES.find(r=>r.id===x.r)?.name||x.r:'';
+els.cardRole.textContent=roleDisplay;
+if(!x||x.w===null)els.cardWord.innerHTML='<span class="no-word">No word</span>';
+else if(Array.isArray(x.w))els.cardWord.textContent=x.w.join(', ');
+else els.cardWord.textContent=x.w;
+let extra='';
+if(x&&x.r==='seer'){
+const activeMode=round.m?round.m.name:'Unknown';
+const activeRoles=[...new Set(Object.values(round.a).filter(a=>a.r!=='normal').map(a=>ROLES.find(r=>r.id===a.r)?.name).filter(Boolean))];
+extra='Mode: '+activeMode+' | Roles: '+activeRoles.join(', ');
+}else if(x&&x.r==='traitor'&&x.accomplices){
+extra='Imposters: '+x.accomplices.join(', ');
+}else if(x&&x.m){
+extra=x.m.name+'  '+x.m.desc;
+}
+if(x&&x.accomplice)extra+=(extra?' | ':'')+'Accomplice: '+x.accomplice;
+els.cardExtra.textContent=extra;
+els.nextBtn.classList.remove('unlocked');
+els.nextBtn.disabled=true;
+els.nextHint.textContent='Reveal after all';
+hideCard(true);
+}
+
+function showCard(){els.card.classList.add('flipped','glow-pulse')}
+function hideCard(f){els.card.classList.remove('flipped','glow-pulse')}
+function unlockNext(){els.nextBtn.classList.add('unlocked');els.nextBtn.disabled=false}
+
+function nextPl(){
+game.idx++;
+if(game.idx>=round.o.length){
+els.game.classList.remove('active');
+els.postGame.classList.add('active');
+const starterIdx=Math.floor(Math.random()*state.p.length);
+const starterName=state.p[starterIdx].n;
+els.convText.textContent=starterName+' starts the conversation';
+}else updateCard();
+}
+
+function reveal(){
+els.postGame.classList.remove('active');
+els.finalReveal.classList.add('active');
+els.modeDisplay.textContent='Mode: '+round.m.name;
+els.revealList.innerHTML='';
+round.o.forEach(pid=>{
+const x=round.a[pid];
+if(!x||x.r==='normal')return;
+const p=state.p.find(y=>y.id===pid);
+const d=document.createElement('div');d.className='reveal-item';
+const nm=document.createElement('div');nm.className='reveal-name';nm.textContent=p?p.n:'?';
+const r=document.createElement('div');r.className='reveal-role';r.textContent=ROLES.find(y=>y.id===x.r)?.name||x.r;
+const w=document.createElement('div');w.className='reveal-word';
+if(x.w){w.textContent=Array.isArray(x.w)?x.w.join(', '):x.w}
+const c=document.createElement('div');c.appendChild(nm);c.appendChild(r);c.appendChild(w);
+d.appendChild(c);
+els.revealList.appendChild(d);
+});
+}
+
+function restart(){location.reload()}
+function flash(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}
+function showInfo(t,x){els.modalTitle.textContent=t;els.modalText.innerHTML=x.replace(/\n/g,'<br>');els.modal.classList.add('active')}
+function closeModal(){els.modal.classList.remove('active')}
+function toggleCollapse(header){const content=header.nextElementSibling;header.classList.toggle('collapsed');content.classList.toggle('collapsed')}
+els.modal.onclick=e=>{if(e.target===els.modal)closeModal()};
+
+init();
+})();
+</script>
+</body>
+</html>
